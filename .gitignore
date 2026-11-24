@@ -9,6 +9,7 @@ checkpoints/
 *.onnx
 *.safetensors
 /exports/
+/build/
 wandb/
 mlruns/
 
