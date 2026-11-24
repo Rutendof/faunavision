@@ -10,5 +10,5 @@
   "machine_shape": "NvidiaTeslaT4",
   "dataset_sources": [],
   "competition_sources": [],
-  "kernel_sources": []
+  "kernel_sources": ["treymz/faunavision-01-crops-and-dinov2-baseline"]
 }
