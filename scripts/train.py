@@ -162,8 +162,11 @@ def main() -> None:
     rows = available_rows(pd.read_csv(args.manifest), args.crops)
     splits = {s: rows[rows.split == s] for s in ("train", "val", "test")}
     if args.max_per_class:
-        splits["train"] = (splits["train"].groupby("cls", group_keys=False)
-                            .apply(lambda g: g.sample(min(len(g), args.max_per_class), random_state=args.seed)))
+        rng = np.random.RandomState(args.seed)
+        tr = splits["train"]
+        keep = [rng.choice(idx, args.max_per_class, replace=False) if len(idx) > args.max_per_class else idx
+                for idx in tr.groupby("cls").indices.values()]
+        splits["train"] = tr.iloc[np.concatenate(keep)]
     print(f"{args.model} on {device}: " + ", ".join(f"{s} {len(d):,}" for s, d in splits.items()))
     train_ds = CropDataset(splits["train"], args.crops, train_tf)
     train_labels = splits["train"].cls.map(CLASS_INDEX).to_numpy()
