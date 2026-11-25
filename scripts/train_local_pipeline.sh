@@ -8,7 +8,13 @@
 # vit_small_patch14_dinov2 for that role; swap MAIN_MODEL below if your GPU has more headroom.
 #
 # Usage: scripts/train_local_pipeline.sh [crops_dir] [manifest_csv]
-# Epoch counts are deliberately conservative for a weak/entry GPU; raise them (or just
+#
+# A clean (uncontended) 1-epoch benchmark of resnet50 on the FULL 150k-row train split took
+# 10,294s (~2.9h) on this GPU -- full multi-epoch runs across all 4 stages would take days, not
+# a day. --max-per-class caps the *training* split per class (val/test stay full-size, so
+# reported metrics are still honest) to keep epochs tractable; it's heavier at 224px (300/class,
+# ~15.5k rows) and capped harder at 448px (150/class) since attention cost scales much faster
+# than image-side length there. Epoch counts are deliberately conservative; raise them (or just
 # re-run the same stage -- everything resumes) if there's time budget left.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,20 +27,22 @@ WORKERS="${WORKERS:-6}"
 run() { echo "=== $* ==="; "$@"; }
 
 run python scripts/train.py --model resnet50.a1_in1k --run resnet50 \
-    --manifest "$MANIFEST" --crops "$CROPS" --epochs 8 --batch-size 16 --workers "$WORKERS" --resume
+    --manifest "$MANIFEST" --crops "$CROPS" --epochs 8 --batch-size 16 --workers "$WORKERS" \
+    --max-per-class 300 --resume
 
 run python scripts/train.py --model "$MAIN_MODEL" --run dinov2_s14_ft \
     --manifest "$MANIFEST" --crops "$CROPS" --epochs 6 --lr 5e-4 --layer-decay 0.7 \
-    --batch-size 24 --workers "$WORKERS" --resume
+    --batch-size 24 --workers "$WORKERS" --max-per-class 300 --resume
 
 run python scripts/train.py --model "$MAIN_MODEL" --run dinov2_s14_448 \
     --manifest "$MANIFEST" --crops "$CROPS" --img-size 448 --epochs 2 --lr 1e-4 \
     --layer-decay 0.7 --warmup-epochs 0.2 --batch-size 6 --workers "$WORKERS" \
-    --init checkpoints/dinov2_s14_ft/best.pt --resume
+    --max-per-class 150 --init checkpoints/dinov2_s14_ft/best.pt --resume
 
 run python scripts/train.py --model efficientnet_b0.ra_in1k --run student_b0 \
     --manifest "$MANIFEST" --crops "$CROPS" --teacher checkpoints/dinov2_s14_448/best.pt \
-    --kd-alpha 0.7 --kd-temp 2 --epochs 10 --batch-size 24 --workers "$WORKERS" --resume
+    --kd-alpha 0.7 --kd-temp 2 --epochs 6 --batch-size 24 --workers "$WORKERS" \
+    --max-per-class 150 --resume
 
 run python scripts/export_onnx.py --ckpt checkpoints/student_b0/best.pt \
     --out exports/model.onnx --metrics reports/results/student_b0/metrics.json
