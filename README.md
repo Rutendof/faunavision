@@ -2,7 +2,7 @@
 
 # FaunaVision
 
-**Telling lookalike Southern African animals apart, and showing *why* the model chose one over the other**
+**Telling lookalike animal species apart, and showing *why* the model chose one over the other**
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-timm%20%C2%B7%20DINOv2-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)

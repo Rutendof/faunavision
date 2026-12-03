@@ -1,7 +1,7 @@
 [project]
 name = "faunavision"
 version = "0.1.0"
-description = "Fine-grained recognition of lookalike Southern African animal species"
+description = "Fine-grained recognition of lookalike animal species"
 requires-python = ">=3.10"
 dependencies = [
     "requests>=2.31",
