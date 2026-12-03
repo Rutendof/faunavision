@@ -9,9 +9,9 @@
 ![ONNX](https://img.shields.io/badge/Serving-ONNX%20Runtime%20%C2%B7%20FastAPI-005CED?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-work%20in%20progress-E8772E?style=flat-square)
 
-<img src="docs/montage.png" alt="Camera-trap photos: white rhino, plains zebra, bontebok, duiker, warthog, wildcat" width="760">
+<img src="reports/img/cover.jpg" alt="Infrared camera-trap frame of a rhinoceros at night" width="560">
 
-<sub>Camera-trap crops from LILA Snapshot Safari (CDLA-Permissive). Night-time infrared, motion blur and partial animals are the normal case, not the exception.</sub>
+<sub>A night-time infrared camera-trap frame. Poor light, motion blur and partial animals are the normal case, not the exception.</sub>
 
 </div>
 
@@ -53,19 +53,29 @@ The drop from validation to test is the point of the design: a new reserve is ha
 
 ### Where the lookalike problem shows
 
-<div align="center">
-<img src="docs/pairs.png" alt="Bar chart of accuracy on lookalike species pairs" width="720">
-</div>
+| Pair (test set) | Right species | Images |
+|---|---|---|
+| White vs black rhinoceros | **55.2%** | 29 |
+| Greater kudu vs nyala | 72.0% | 25 |
+| Spotted vs brown hyena | 80.0% | 15 |
+| Blue vs black wildebeest | 87.0% | 23 |
+| Black-backed jackal vs Cape fox | 93.3% | 15 |
+| Plains vs mountain zebra | 100% | 28 |
+| Bontebok vs blesbok | 100% | 14 |
+| Common duiker vs steenbok | 100% | 15 |
 
 Easy pairs (zebras, bontebok vs blesbok, duiker vs steenbok) are solved. **White vs black rhino is close to a coin flip** at 55%, and that is exactly the pair that matters most for anti-poaching. Each pair has only 14 to 29 test images, so treat the percentages as indicative, not precise.
 
 ### Stage 1: removing empty frames
 
-<div align="center">
-<img src="docs/triage.png" alt="Line chart of empty frames removed and animals kept against MegaDetector threshold" width="720">
-</div>
+| Threshold | Empty removed | Animals kept | Priority species kept |
+|---|---|---|---|
+| 0.05 | 89.8% | 99.9% | 99.8% |
+| **0.2** | **94.7%** | **99.9%** | **99.7%** |
+| 0.5 | 98.5% | 99.5% | 98.7% |
+| 0.7 | 99.3% | 98.1% | 95.2% |
 
-Before any species model runs, MegaDetector filters out empty frames. At a threshold of 0.2 it removes **94.7%** of empty sequences while keeping **99.9%** of sequences with animals and **99.7%** of those with priority species (rhino, lion, elephant, cheetah and others). MegaDetector saw some Snapshot Safari data in training, so these numbers are probably optimistic. The y-axis starts at 88%.
+Before any species model runs, MegaDetector filters out empty frames. At a threshold of 0.2 it removes **94.7%** of empty sequences while keeping **99.9%** of sequences with animals and **99.7%** of those with priority species (rhino, lion, elephant, cheetah and others). MegaDetector saw some Snapshot Safari data in training, so these numbers are probably optimistic.
 
 ## Stack
 
