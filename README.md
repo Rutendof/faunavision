@@ -4,6 +4,8 @@
 
 **Telling lookalike animal species apart, and showing *why* the model chose one over the other**
 
+[Case study](https://rutendo-simango-portfolio.vercel.app/case-study/17) &nbsp;·&nbsp; No hosted demo yet: run it locally, see below
+
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-timm%20%C2%B7%20DINOv2-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
 ![ONNX](https://img.shields.io/badge/Serving-ONNX%20Runtime%20%C2%B7%20FastAPI-005CED?style=flat-square)
